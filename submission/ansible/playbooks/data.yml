@@ -1,0 +1,68 @@
+---
+- name: Redis Cluster Data Management Gateway
+  hosts: redis_masters[0]
+  gather_facts: false
+  vars:
+    op_action: "seed"
+    keys_count: 1000
+  tasks:
+    - name: Execute Deterministic Key Ingestion Loop
+      shell: |
+        success=0
+        failed=0
+        for i in $(seq -f "%04g" 1 {{ keys_count }}); do
+          key="key:${i}"
+          val=$(echo -n "$key" | sha256sum | awk '{print $1}')
+          res=$(/usr/local/bin/redis-cli -p 6379 -c SET "$key" "$val")
+          if [ "$res" = "OK" ]; then
+            success=$((success+1))
+          else
+            failed=$((failed+1))
+          fi
+        done
+        echo "SUCCESS:${success}|FAILED:${failed}"
+      register: seed_result
+      when: op_action == "seed"
+
+    - name: Display Ingestion Operations Summary
+      debug:
+        msg: "Execution completed. Result breakdown -> {{ seed_result.stdout }}"
+      when: op_action == "seed" and seed_result is defined
+
+    - name: Validate Distributed Data Store Consistency Matrix
+      shell: |
+        passed=0
+        mismatched=0
+        missing=0
+        for i in $(seq -f "%04g" 1 {{ keys_count }}); do
+          key="key:${i}"
+          expected_val=$(echo -n "$key" | sha256sum | awk '{print $1}')
+          actual_val=$(/usr/local/bin/redis-cli -p 6379 -c GET "$key" 2>/dev/null)
+          if [ -z "$actual_val" ] || [ "$actual_val" = "nil" ]; then
+            missing=$((missing+1))
+          elif [ "$actual_val" = "$expected_val" ]; then
+            passed=$((passed+1))
+          else
+            mismatched=$((mismatched+1))
+          fi
+        done
+        echo "PASSED:${passed}|MISMATCHED:${mismatched}|MISSING:${missing}"
+      register: verify_result
+      when: op_action == "verify"
+
+    - name: Process Verification Verdict
+      fail:
+        msg: "Data corruption detected! Metrics: {{ verify_result.stdout }}"
+      when: 
+        - op_action == "verify"
+        - verify_result is defined
+        - ("MISMATCHED:0" not in verify_result.stdout or "MISSING:0" not in verify_result.stdout)
+
+    - name: Confirm Integrity Success
+      debug:
+        msg: "PASS — All {{ keys_count }} elements verified successfully."
+      when: 
+        - op_action == "verify"
+        - verify_result is defined
+        - '"MISMATCHED:0" in verify_result.stdout'
+        - '"MISSING:0" in verify_result.stdout'

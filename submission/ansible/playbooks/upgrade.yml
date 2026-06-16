@@ -1,0 +1,38 @@
+---
+- name: High-Availability Zero-Downtime Safe Rolling Upgrade Orchestrator
+  hosts: redis-node-1
+  gather_facts: false
+  vars:
+    target_version: "7.2.6"
+  tasks:
+    # --- PHASE 1: PRE-FLIGHT ---
+    - name: Query active cluster operations signature
+      command: "/usr/local/bin/redis-cli -p 6379 cluster info"
+      register: pre_check
+      failed_when: "'cluster_state:ok' not in pre_check.stdout"
+
+    # --- PHASE 2: REPLICA UPGRADES ---
+    - name: Rolling Upgrade of Replica Nodes
+      include_role:
+        name: redis
+        apply:
+          delegate_to: "{{ item }}"
+      vars:
+        redis_version: "{{ target_version }}"
+      loop:
+        - redis-node-4
+        - redis-node-5
+        - redis-node-6
+
+    - name: Verification Post Replica Step
+      command: "/usr/local/bin/redis-cli -h 10.10.0.11 -p 6379 cluster info"
+      register: rep_upgrade_check
+      failed_when: "'cluster_state:ok' not in rep_upgrade_check.stdout"
+
+    # --- PHASE 3: MASTER FAILOVER & UPGRADES ---
+    - name: Orchestrate Master Upgrades with Zero-Downtime Failover Loops
+      include_tasks: inner_master_upgrade.yml
+      loop:
+        - { master: "redis-node-1", replica_ip: "10.10.0.14" }
+        - { master: "redis-node-2", replica_ip: "10.10.0.15" }
+        - { master: "redis-node-3", replica_ip: "10.10.0.16" }

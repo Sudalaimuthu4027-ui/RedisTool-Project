@@ -1,0 +1,131 @@
+./RedisTool provision
+[*] Running infrastructure and dependency validation checks...
+ ✓ docker found
+ ✓ Ansible found
+Proceeding...
+----------------------------------------
+
+PLAY [Engine Baseline Setup Phase] ****************************************************************************
+
+TASK [Gathering Facts] ****************************************************************************************
+ok: [redis-node-4]
+ok: [redis-node-2]
+ok: [redis-node-5]
+ok: [redis-node-3]
+ok: [redis-node-1]
+ok: [redis-node-6]
+
+TASK [redis : Install system runtime compilation flags] *******************************************************
+changed: [redis-node-2]
+changed: [redis-node-1]
+changed: [redis-node-5]
+changed: [redis-node-4]
+changed: [redis-node-3]
+changed: [redis-node-6]
+
+TASK [redis : Create operational engine folders] **************************************************************
+changed: [redis-node-3] => (item=/opt/redis/data)
+changed: [redis-node-2] => (item=/opt/redis/data)
+changed: [redis-node-4] => (item=/opt/redis/data)
+changed: [redis-node-5] => (item=/opt/redis/data)
+changed: [redis-node-1] => (item=/opt/redis/data)
+changed: [redis-node-2] => (item=/etc/redis)
+changed: [redis-node-5] => (item=/etc/redis)
+changed: [redis-node-4] => (item=/etc/redis)
+changed: [redis-node-3] => (item=/etc/redis)
+changed: [redis-node-1] => (item=/etc/redis)
+changed: [redis-node-6] => (item=/opt/redis/data)
+changed: [redis-node-6] => (item=/etc/redis)
+
+TASK [redis : Check if matching target version engine binary is built] ****************************************
+ok: [redis-node-1]
+ok: [redis-node-4]
+ok: [redis-node-5]
+ok: [redis-node-2]
+ok: [redis-node-3]
+ok: [redis-node-6]
+
+TASK [redis : Version verification check] *********************************************************************
+skipping: [redis-node-1]
+skipping: [redis-node-2]
+skipping: [redis-node-3]
+skipping: [redis-node-4]
+skipping: [redis-node-5]
+skipping: [redis-node-6]
+
+TASK [redis : Download stable source tarball] *****************************************************************
+changed: [redis-node-4]
+changed: [redis-node-1]
+changed: [redis-node-5]
+changed: [redis-node-3]
+changed: [redis-node-2]
+changed: [redis-node-6]
+
+TASK [redis : Unarchive compilation sources] ******************************************************************
+changed: [redis-node-3]
+changed: [redis-node-2]
+changed: [redis-node-1]
+changed: [redis-node-4]
+changed: [redis-node-5]
+changed: [redis-node-6]
+
+TASK [redis : Run compilation ('make install')] ***************************************************************
+changed: [redis-node-3]
+changed: [redis-node-2]
+changed: [redis-node-5]
+changed: [redis-node-4]
+changed: [redis-node-1]
+changed: [redis-node-6]
+
+TASK [redis : Provision node config instance matrix] **********************************************************
+changed: [redis-node-3]
+changed: [redis-node-4]
+changed: [redis-node-5]
+changed: [redis-node-1]
+changed: [redis-node-2]
+changed: [redis-node-6]
+
+TASK [redis : Launch Operational Instance System Daemons] *****************************************************
+changed: [redis-node-2]
+changed: [redis-node-5]
+changed: [redis-node-1]
+changed: [redis-node-3]
+changed: [redis-node-4]
+changed: [redis-node-6]
+
+RUNNING HANDLER [redis : restart redis] ***********************************************************************
+changed: [redis-node-2]
+changed: [redis-node-1]
+changed: [redis-node-3]
+changed: [redis-node-4]
+changed: [redis-node-5]
+changed: [redis-node-6]
+
+PLAY [Orchestrate Redis Cluster Creation Topology] ************************************************************
+
+TASK [Inspect if existing node runtime map is operational] ****************************************************
+ok: [redis-node-1]
+
+TASK [Meet and Bind Distributed Nodes into Topology Map] ******************************************************
+changed: [redis-node-1]
+
+TASK [Dynamic Status Topology Parsing Dump] *******************************************************************
+changed: [redis-node-1]
+
+TASK [Display Evaluated Cluster Topology Map] *****************************************************************
+ok: [redis-node-1] =>
+  nodes_dump.stdout_lines:
+  - bb27722503107957102f0ba8331c70b9dba5adcc 10.10.0.14:6379@16379 master - 0 1781587940739 4 connected
+  - 9f5e7287beeb5b0ea7c6183a8e38524bd7cbb840 10.10.0.12:6379@16379 master - 0 1781587941846 2 connected 5461-10922
+  - 442002cd844f9054222e9cc5f427f1d5829f20b7 10.10.0.15:6379@16379 master - 0 1781587940739 5 connected
+  - 3f1329e8d6513f73d4f860dbdbe5fc4f54ed566a 10.10.0.13:6379@16379 master - 0 1781587940739 3 connected 10923-16383
+  - 6adffb2d46a3aef349ed976028631d5369cf1c31 10.10.0.16:6379@16379 master - 0 1781587940833 6 connected
+  - cd39595a1ac625c070e86c04e450cf4562dd15b0 10.10.0.11:6379@16379 myself,master - 0 1781587940000 1 connected 0-5460
+
+PLAY RECAP ****************************************************************************************************
+redis-node-1               : ok=14   changed=10   unreachable=0    failed=0    skipped=1    rescued=0    ignored=0
+redis-node-2               : ok=10   changed=8    unreachable=0    failed=0    skipped=1    rescued=0    ignored=0
+redis-node-3               : ok=10   changed=8    unreachable=0    failed=0    skipped=1    rescued=0    ignored=0
+redis-node-4               : ok=10   changed=8    unreachable=0    failed=0    skipped=1    rescued=0    ignored=0
+redis-node-5               : ok=10   changed=8    unreachable=0    failed=0    skipped=1    rescued=0    ignored=0
+redis-node-6               : ok=10   changed=8    unreachable=0    failed=0    skipped=1    rescued=0    ignored=0

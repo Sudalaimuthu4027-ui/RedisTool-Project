@@ -1,0 +1,4 @@
+[redis_cluster:vars]
+ansible_user=root
+ansible_ssh_pass=""
+redis_port=6379

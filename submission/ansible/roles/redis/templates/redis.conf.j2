@@ -1,0 +1,14 @@
+bind 0.0.0.0
+port {{ redis_port }}
+protected-mode no
+daemonize yes
+pidfile /var/run/redis_{{ redis_port }}.pid
+logfile /var/log/redis_{{ redis_port }}.log
+dir {{ redis_dir }}/data
+
+# Cluster Architecture Flags
+cluster-enabled yes
+cluster-config-file nodes.conf
+cluster-node-timeout 5000
+appendonly yes
+#Force restart handler to run

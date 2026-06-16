@@ -1,0 +1,31 @@
+---
+- name: Engine Baseline Setup Phase
+  hosts: redis_cluster
+  roles:
+    - redis
+
+- name: Orchestrate Redis Cluster Creation Topology
+  hosts: redis-node-1
+  gather_facts: false
+  tasks:
+    - name: Inspect if existing node runtime map is operational
+      command: "/usr/local/bin/redis-cli -p 6379 cluster info"
+      register: cluster_info
+      failed_when: false
+      changed_when: false
+
+    - name: Meet and Bind Distributed Nodes into Topology Map
+      command: >
+        /usr/local/bin/redis-cli --cluster create
+        10.10.0.11:6379 10.10.0.12:6379 10.10.0.13:6379
+        10.10.0.14:6379 10.10.0.15:6379 10.10.0.16:6379
+        --cluster-replicas 1 --cluster-yes
+      when: "'cluster_state:ok' not in cluster_info.stdout"
+
+    - name: Dynamic Status Topology Parsing Dump
+      command: "/usr/local/bin/redis-cli -p 6379 cluster nodes"
+      register: nodes_dump
+
+    - name: Display Evaluated Cluster Topology Map
+      debug:
+        var: nodes_dump.stdout_lines

@@ -1,0 +1,48 @@
+---
+- name: Live Diagnostics Execution Playbook
+  hosts: redis_cluster
+  gather_facts: no
+  tasks:
+    - name: Collect Node Engine Metrics and Status Metadata
+      shell: |
+        REDIS_BIN=$(which redis-cli || echo "redis-cli")
+        
+        # 1. Finding active Redis ports inside this container dynamically
+        ACTIVE_PORT=$(netstat -tuln 2>/dev/null | grep -E "redis|63" | awk '{print $4}' | cut -d: -f2 | sort -u | head -n1)
+        if [ -z "$ACTIVE_PORT" ]; then
+          ACTIVE_PORT=$(ps -ef | grep redis-server | grep -v grep | awk -F'--port ' '{print $2}' | awk '{print $1}' | head -n1)
+        fi
+        PORT=${ACTIVE_PORT:-6379}
+
+        # 2. Extract Version safely
+        version=$($REDIS_BIN -p $PORT info server 2>/dev/null | grep redis_version | cut -d: -f2 | tr -d '\r\n')
+
+        # 3. Check if it is a Cluster Mode or Standalone Mode
+        is_cluster=$($REDIS_BIN -p $PORT info cluster 2>/dev/null | grep cluster_enabled | cut -d: -f2 | tr -d '\r\n')
+
+        if [ "$is_cluster" = "1" ]; then
+          cluster_state=$($REDIS_BIN -p $PORT cluster info 2>/dev/null | grep cluster_state | cut -d: -f2 | tr -d '\r\n')
+          slots_assigned=$($REDIS_BIN -p $PORT cluster info 2>/dev/null | grep cluster_slots_ok | cut -d: -f2 | tr -d '\r\n')
+        else
+          cluster_state="standalone"
+          slots_assigned="na"
+        fi
+
+        # 4. Extract Role & Replication Status
+        role=$($REDIS_BIN -p $PORT role 2>/dev/null | head -n1 | tr -d '\r\n')
+        if [ -z "$role" ]; then
+          role=$($REDIS_BIN -p $PORT info replication 2>/dev/null | grep role | cut -d: -f2 | tr -d '\r\n')
+        fi
+
+        if [ "$role" = "slave" ] || [ "$role" = "replica" ]; then
+          repl_status=$($REDIS_BIN -p $PORT info replication 2>/dev/null | grep master_link_status | cut -d: -f2 | tr -d '\r\n')
+        else
+          repl_status="na"
+        fi
+
+        echo "VERSION:${version:-unknown}|STATE:${cluster_state:-standalone}|SLOTS:${slots_assigned:-na}|ROLE:${role:-unknown}|REPL:${repl_status}"
+      register: redis_metrics
+
+    - name: Display Collected Diagnostics
+      debug:
+        msg: "{{ redis_metrics.stdout_lines }}"

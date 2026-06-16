@@ -1,0 +1,19 @@
+---
+- name: Upgrade Master Node {{ item.master }}
+  include_role:
+    name: redis
+    apply:
+      delegate_to: "{{ item.master }}"
+  vars:
+    redis_version: "{{ target_version }}"
+
+- name: Wait for Master to recover
+  pause:
+    seconds: 10
+
+- name: Ensure Node {{ item.master }} is back and synchronized
+  command: "/usr/local/bin/redis-cli -h {{ item.replica_ip }} -p 6379 cluster info"
+  register: node_check
+  until: "'cluster_state:ok' in node_check.stdout"
+  retries: 5
+  delay: 5

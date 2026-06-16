@@ -1,0 +1,62 @@
+./RedisTool status
+[*] Running infrastructure and dependency validation checks...
+ ✓ docker found
+ ✓ Ansible found
+Proceeding...
+----------------------------------------
+
+PLAY [Live Diagnostics Execution Playbook] ********************************************************************
+
+TASK [Fetch Global Cluster Info Matrix] ***********************************************************************
+ok: [redis-node-1]
+
+TASK [Fetch Master Configuration Node Topology Specs] *********************************************************
+ok: [redis-node-1]
+
+TASK [Query Memory and Engine Allocations Across Cluster Nodes] ***********************************************
+ok: [redis-node-1]
+
+TASK [Print Aggregated State Metrics] *************************************************************************
+ok: [redis-node-1] =>
+  msg:
+  - |-
+    cluster_state:ok
+    cluster_slots_assigned:16384
+    cluster_slots_ok:16384
+    cluster_slots_pfail:0
+    cluster_slots_fail:0
+    cluster_known_nodes:6
+    cluster_size:3
+    cluster_current_epoch:6
+    cluster_my_epoch:1
+    cluster_stats_messages_ping_sent:41
+    cluster_stats_messages_pong_sent:46
+    cluster_stats_messages_sent:87
+    cluster_stats_messages_ping_received:41
+    cluster_stats_messages_pong_received:41
+    cluster_stats_messages_meet_received:5
+    cluster_stats_messages_received:87
+    total_cluster_links_buffer_limit_exceeded:0
+  - |-
+    bb27722503107957102f0ba8331c70b9dba5adcc 10.10.0.14:6379@16379 slave 3f1329e8d6513f73d4f860dbdbe5fc4f54ed566a 0 1781587961556 3 connected
+    9f5e7287beeb5b0ea7c6183a8e38524bd7cbb840 10.10.0.12:6379@16379 master - 0 1781587961000 2 connected 5461-10922
+    442002cd844f9054222e9cc5f427f1d5829f20b7 10.10.0.15:6379@16379 slave cd39595a1ac625c070e86c04e450cf4562dd15b0 0 1781587961051 1 connected
+    3f1329e8d6513f73d4f860dbdbe5fc4f54ed566a 10.10.0.13:6379@16379 master - 0 1781587961000 3 connected 10923-16383
+    6adffb2d46a3aef349ed976028631d5369cf1c31 10.10.0.16:6379@16379 slave 9f5e7287beeb5b0ea7c6183a8e38524bd7cbb840 0 1781587962061 2 connected
+    cd39595a1ac625c070e86c04e450cf4562dd15b0 10.10.0.11:6379@16379 myself,master - 0 1781587960000 1 connected 0-5460
+  - |-
+    === redis-node-1 ===
+    used_memory_human:1.80M
+    === redis-node-2 ===
+    used_memory_human:1.82M
+    === redis-node-3 ===
+    used_memory_human:1.82M
+    === redis-node-4 ===
+    used_memory_human:1.76M
+    === redis-node-5 ===
+    used_memory_human:1.76M
+    === redis-node-6 ===
+    used_memory_human:1.76M
+
+PLAY RECAP ****************************************************************************************************
+redis-node-1               : ok=4    changed=0    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0

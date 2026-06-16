@@ -1,0 +1,73 @@
+services:
+  redis-node-1:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: redis-node-1
+    volumes:
+      - ./id_rsa.pub:/root/.ssh/authorized_keys:ro
+    networks:
+      redis_net:
+        ipv4_address: 10.10.0.11
+  
+  redis-node-2:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: redis-node-2
+    volumes:
+      - ./id_rsa.pub:/root/.ssh/authorized_keys:ro
+    networks:
+      redis_net:
+        ipv4_address: 10.10.0.12
+
+  redis-node-3:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: redis-node-3
+    volumes:
+      - ./id_rsa.pub:/root/.ssh/authorized_keys:ro
+    networks:
+      redis_net:
+        ipv4_address: 10.10.0.13
+
+  redis-node-4:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: redis-node-4
+    volumes:
+      - ./id_rsa.pub:/root/.ssh/authorized_keys:ro
+    networks:
+      redis_net:
+        ipv4_address: 10.10.0.14
+
+  redis-node-5:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: redis-node-5
+    volumes:
+      - ./id_rsa.pub:/root/.ssh/authorized_keys:ro
+    networks:
+      redis_net:
+        ipv4_address: 10.10.0.15
+
+  redis-node-6:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: redis-node-6
+    volumes:
+      - ./id_rsa.pub:/root/.ssh/authorized_keys:ro
+    networks:
+      redis_net:
+        ipv4_address: 10.10.0.16
+
+networks:
+  redis_net:
+    driver: bridge
+    ipam:
+      config:
+        - subnet: 10.10.0.0/24

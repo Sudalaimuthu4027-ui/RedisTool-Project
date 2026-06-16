@@ -1,0 +1,230 @@
+#!/usr/bin/env python3
+import sys
+import os
+import argparse
+import subprocess
+import json
+import hashlib
+from datetime import datetime
+
+LOG_FILE = "logs/operation_history.json"
+
+def init_logging(action):
+    os.makedirs("logs", exist_ok=True)
+    return {
+        "timestamp": datetime.utcnow().isoformat(),
+        "action": action,
+        "status": "INITIATED",
+        "details": {}
+    }
+
+def write_log(log_data):
+    try:
+        with open(LOG_FILE, "a") as f:
+            f.write(json.dumps(log_data) + "\n")
+    except Exception as e:
+        print(f"[-] Logging system failure: {e}", file=sys.stderr)
+
+def run_prerequisite_check():
+    print("[*] Running infrastructure and dependency validation checks...")
+    runtime_found = None
+    runtime_version = "Unknown"
+
+    # 1. Evaluate container runtimes, prioritizing Podman
+    for engine in ["podman", "docker"]:
+        try:
+            res = subprocess.run([engine, "--version"], capture_output=True, text=True, check=True)
+            runtime_found = engine
+            runtime_version = res.stdout.strip()
+            break
+        except (subprocess.CalledProcessError, FileNotFoundError):
+            continue
+
+    if runtime_found:
+        print(f" ✓ {runtime_found.capitalize()} found ({runtime_version})")
+    else:
+        print(" ✗ Container runtime not found (Docker or Podman)", file=sys.stderr)
+        print("   Install Podman: https://podman.io/docs/installation", file=sys.stderr)
+        print("   Install Docker: https://docs.docker.com/engine/install/", file=sys.stderr)
+        sys.exit(1)
+
+    # 2. Check for Ansible
+    try:
+        res = subprocess.run(["ansible-playbook", "--version"], capture_output=True, text=True, check=True)
+        version_line = res.stdout.splitlines()[0]
+        print(f" ✓ Ansible found ({version_line})")
+    except (subprocess.CalledProcessError, FileNotFoundError):
+        print(" ✗ Ansible not found", file=sys.stderr)
+        print("   Install: pip install 'ansible>=2.14.0'", file=sys.stderr)
+        sys.exit(1)
+
+    print("Proceeding...\n" + "-"*40)
+    return runtime_found
+
+def execute_playbook(playbook_path, extra_vars=None):
+    cmd = ["ansible-playbook", playbook_path]
+    if extra_vars:
+        cmd.extend(["--extra-vars", json.dumps(extra_vars)])
+
+    # Execute and stream output directly to stdout
+    process = subprocess.Popen(cmd, stdout=sys.stdout, stderr=sys.stderr)
+    process.communicate()
+    return process.returncode
+
+# --- Deterministic Data Token Generators ---
+def generate_token_payload(key_index):
+    key = f"key:{key_index:04d}"
+    value = hashlib.sha256(key.encode()).hexdigest()
+    return key, value
+
+def run_seed(keys_count):
+    print(f"[*] Deploying {keys_count} deterministic token elements into cluster framework...")
+    import hmac # Python native execution via node bridge
+    log_record = init_logging(f"data-seed-{keys_count}")
+
+    success = 0
+    failures = 0
+
+    # Distribute insertion targets evenly across master targets via native pipelined proxy routing
+    for i in range(1, keys_count + 1):
+        key, expected_val = generate_token_payload(i)
+        # Select target routing anchor gateway cycle node to distribute evenly
+        target_node_ip = f"10.10.0.{11 + (i % 3)}"
+        try:
+            # Call local execution pipeline through SSH infrastructure via redis-cli routing
+            cmd = ["ssh", "-i", "infra/id_rsa", "-o", "StrictHostKeyChecking=no", f"root@{target_node_ip}",
+                   f"/usr/local/bin/redis-cli -p 6379 -c SET {key} {expected_val}"]
+            res = subprocess.run(cmd, capture_output=True, text=True, timeout=5)
+            if "OK" in res.stdout:
+                success += 1
+            else:
+                failures += 1
+        except Exception:
+            failures += 1
+
+    print(f"\n[+] Seed Strategy Complete Summary:\n - Total Injected: {success}\n - Failed Transactions: {failures}")
+    log_record["status"] = "SUCCESS" if failures == 0 else "PARTIAL_FAILURE"
+    log_record["details"] = {"success": success, "failed": failures}
+    write_log(log_record)
+
+def run_verify():
+    print("[*] Reading token signatures back to re-verify operational data integrity consistency...")
+    log_record = init_logging("data-verify")
+    passed = 0
+    mismatched = 0
+    missing = 0
+
+    for i in range(1, 1001):
+        key, expected_val = generate_token_payload(i)
+        target_node_ip = f"10.10.0.{11 + (i % 3)}"
+        try:
+            cmd = ["ssh", "-i", "infra/id_rsa", "-o", "StrictHostKeyChecking=no", f"root@{target_node_ip}",
+                   f"/usr/local/bin/redis-cli -p 6379 -c GET {key}"]
+            res = subprocess.run(cmd, capture_output=True, text=True, timeout=5)
+            actual_val = res.stdout.strip()
+
+            if not actual_val or "nil" in actual_val:
+                missing += 1
+            elif actual_val == expected_val:
+                passed += 1
+            else:
+                mismatched += 1
+        except Exception:
+            missing += 1
+
+    if passed == 1000:
+        print("\nPASS — 1000/1000 keys verified perfectly.")
+        log_record["status"] = "PASS"
+    else:
+        print(f"\nFAIL — {missing} keys missing, {mismatched} values mismatched. (Passed: {passed}/1000)")
+        log_record["status"] = "FAIL"
+
+    log_record["details"] = {"passed": passed, "missing": missing, "mismatched": mismatched}
+    write_log(log_record)
+    return passed == 1000
+
+# --- Parser Driver ---
+def main():
+    runtime = run_prerequisite_check()
+
+    parser = argparse.ArgumentParser(description="Redis Cluster Lifecycle Management Engine CLI Tool Wrapper")
+    subparsers = parser.add_subparsers(dest="command")
+
+    # Command: provision
+    prov_p = subparsers.add_parser("provision")
+    prov_p.add_argument("--version", default="7.0.15")
+    prov_p.add_argument("--masters", type=int, default=3)
+    prov_p.add_argument("--replicas-per-master", type=int, default=1)
+
+    # Command: data
+    data_p = subparsers.add_parser("data")
+    data_p.add_argument("action", choices=["seed", "verify"])
+    data_p.add_argument("--keys", type=int, default=1000)
+
+    # Command: status
+    subparsers.add_parser("status")
+
+    # Command: upgrade
+    up_p = subparsers.add_parser("upgrade")
+    up_p.add_argument("--target-version", required=True)
+    up_p.add_argument("--strategy", default="rolling")
+
+    # Command: verify
+    ver_p = subparsers.add_parser("verify")
+    ver_p.add_argument("--full", action="store_true")
+
+    args = parser.parse_args()
+
+    if args.command == "provision":
+        log = init_logging("provision")
+        rc = execute_playbook("ansible/playbooks/provision.yml", {"redis_version": args.version})
+        log["status"] = "SUCCESS" if rc == 0 else "FAILED"
+        write_log(log)
+        sys.exit(rc)
+
+    elif args.command == "status":
+        sys.exit(execute_playbook("ansible/playbooks/status.yml"))
+
+    elif args.command == "data":
+        if args.action == "seed":
+            run_seed(args.keys)
+        elif args.action == "verify":
+            success = run_verify()
+            sys.exit(0 if success else 1)
+
+    elif args.command == "upgrade":
+        print("[*] Initiating Zero-Downtime High-Availability Rolling Upgrade Sequence...")
+        # Step 1: Pre-upgrade verification baseline check
+        if not run_verify():
+            print("[-] High Alert: Baseline data verification failed! Aborting upgrade sequence.", file=sys.stderr)
+            sys.exit(1)
+
+        log = init_logging("rolling-upgrade")
+        rc = execute_playbook("ansible/playbooks/upgrade.yml", {"target_version": args.target_version})
+
+        if rc == 0:
+            print("\n[+] UPGRADE COMPLETE — All nodes updated, validating secondary health baseline records...")
+            if run_verify():
+                print("[+] SUCCESS — Rolling deployment executed with no impact to operations data layers.")
+                log["status"] = "SUCCESS"
+            else:
+                print("[-] CRITICAL WARNING — Upgrade succeeded, but post-upgrade data validation checks failed!", file=sys.stderr)
+                log["status"] = "DATA_INTEGRITY_FAIL"
+        else:
+            print("[-] CRITICAL CRASH — Upstream rolling deployment pipeline halted during container phase updating step.", file=sys.stderr)
+            log["status"] = "ENGINE_UPGRADE_FAILED"
+
+        write_log(log)
+        sys.exit(rc)
+
+    elif args.command == "verify" and args.full:
+        print("[*] Executing deep production cluster validation health analysis matrix...")
+        data_pass = run_verify()
+        # Call status configuration analyzer internally to verify physical slot assignment distribution
+        print("\n[*] Parsing topology range coverage parameters...")
+        rc = execute_playbook("ansible/playbooks/status.yml")
+        print(f"\n[+] Global Operational Security Review Assessment Matrix status check: {'PASS' if (data_pass and rc == 0) else 'FAIL'}")
+        sys.exit(0 if (data_pass and rc == 0) else 1)
+
+if __name__ == "__main__":
+    main()

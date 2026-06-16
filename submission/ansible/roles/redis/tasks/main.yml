@@ -1,0 +1,63 @@
+---
+- name: Install system runtime compilation flags
+  apt:
+    update_cache: yes
+    name:
+      - build-essential
+      - pkg-config
+    state: present
+
+- name: Create operational engine folders
+  file:
+    path: "{{ folder_item }}"
+    state: directory
+    mode: '0755'
+  loop:
+    - "{{ redis_dir }}/data"
+    - "{{ redis_conf_dir }}"
+  loop_control:
+    loop_var: folder_item
+
+- name: Check if matching target version engine binary is built
+  stat:
+    path: "/usr/local/bin/redis-server"
+  register: redis_binary
+
+- name: Version verification check
+  command: "/usr/local/bin/redis-server --version"
+  register: active_version
+  failed_when: false
+  changed_when: false
+  when: redis_binary.stat.exists
+
+- name: Download and compile target engine package
+  block:
+    - name: Download stable source tarball
+      get_url:
+        url: "https://{{ redis_download_url }}"
+        dest: "/tmp/redis-{{ redis_version }}.tar.gz"
+        mode: '0644'
+
+    - name: Unarchive compilation sources
+      unarchive:
+        src: "/tmp/redis-{{ redis_version }}.tar.gz"
+        dest: "/tmp"
+        remote_src: yes
+
+    - name: Run compilation ('make install')
+      make:
+        chdir: "/tmp/redis-{{ redis_version }}"
+        target: install
+  when: not redis_binary.stat.exists or (active_version.stdout is not defined or redis_version not in active_version.stdout)
+
+- name: Provision node config instance matrix
+  template:
+    src: redis.conf.j2
+    dest: "{{ redis_conf_dir }}/redis.conf"
+    mode: '0644'
+  notify: restart redis
+
+- name: Launch Operational Instance System Daemons
+  shell: "/usr/local/bin/redis-server {{ redis_conf_dir }}/redis.conf"
+  args:
+    creates: "/var/run/redis_{{ redis_port }}.pid"

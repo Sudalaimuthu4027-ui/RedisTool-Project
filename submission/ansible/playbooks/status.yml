@@ -1,0 +1,32 @@
+---
+- name: Live Diagnostics Execution Playbook
+  hosts: redis_masters[0]
+  gather_facts: false
+  tasks:
+    - name: Fetch Global Cluster Info Matrix
+      command: "redis-cli -p 6379 cluster info"
+      register: cluster_info
+      failed_when: false
+      changed_when: false
+
+    - name: Fetch Master Configuration Node Topology Specs
+      command: "redis-cli -p 6379 cluster nodes"
+      register: cluster_nodes
+      failed_when: false
+      changed_when: false
+
+    - name: Query Memory and Engine Allocations Across Cluster Nodes
+      shell: |
+        {% for host in groups['redis_cluster'] %}
+        echo "=== {{ host }} ==="
+        redis-cli -h {{ host }} -p 6379 info memory 2>/dev/null | grep used_memory_human || echo "status: DOWN"
+        {% endfor %}
+      register: memory_info
+      changed_when: false
+
+    - name: Print Aggregated State Metrics
+      debug:
+        msg:
+          - "{{ cluster_info.stdout | default('Cluster Info: N/A') }}"
+          - "{{ cluster_nodes.stdout | default('Cluster Nodes: N/A') }}"
+          - "{{ memory_info.stdout }}"

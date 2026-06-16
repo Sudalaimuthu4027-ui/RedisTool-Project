@@ -1,0 +1,270 @@
+./RedisTool upgrade --target-version 7.2.6
+[*] Running infrastructure and dependency validation checks...
+ ✓ docker found
+ ✓ Ansible found
+Proceeding...
+----------------------------------------
+[*] Running baseline data verification via Ansible...
+
+PLAY [Redis Cluster Data Management Gateway] ******************************************************************
+
+TASK [Execute Deterministic Key Ingestion Loop] ***************************************************************
+skipping: [redis-node-1]
+
+TASK [Display Ingestion Operations Summary] *******************************************************************
+skipping: [redis-node-1]
+
+TASK [Validate Distributed Data Store Consistency Matrix] *****************************************************
+changed: [redis-node-1]
+
+TASK [Process Verification Verdict] ***************************************************************************
+skipping: [redis-node-1]
+
+TASK [Confirm Integrity Success] ******************************************************************************
+ok: [redis-node-1] =>
+  msg: PASS — All 1000 elements verified successfully.
+
+PLAY RECAP ****************************************************************************************************
+redis-node-1               : ok=2    changed=1    unreachable=0    failed=0    skipped=3    rescued=0    ignored=0
+
+
+PLAY [High-Availability Zero-Downtime Safe Rolling Upgrade Orchestrator] **************************************
+
+TASK [Query active cluster operations signature] **************************************************************
+changed: [redis-node-1]
+
+TASK [Rolling Upgrade of Replica Nodes] ***********************************************************************
+
+TASK [redis : Install system runtime compilation flags] *******************************************************
+ok: [redis-node-1 -> redis-node-4]
+
+TASK [redis : Create operational engine folders] **************************************************************
+ok: [redis-node-1 -> redis-node-4] => (item=/opt/redis/data)
+ok: [redis-node-1 -> redis-node-4] => (item=/etc/redis)
+
+TASK [redis : Check if matching target version engine binary is built] ****************************************
+ok: [redis-node-1 -> redis-node-4]
+
+TASK [redis : Version verification check] *********************************************************************
+ok: [redis-node-1 -> redis-node-4]
+
+TASK [redis : Download stable source tarball] *****************************************************************
+changed: [redis-node-1 -> redis-node-4]
+
+TASK [redis : Unarchive compilation sources] ******************************************************************
+changed: [redis-node-1 -> redis-node-4]
+
+TASK [redis : Run compilation ('make install')] ***************************************************************
+changed: [redis-node-1 -> redis-node-4]
+
+TASK [redis : Provision node config instance matrix] **********************************************************
+ok: [redis-node-1 -> redis-node-4]
+
+TASK [redis : Launch Operational Instance System Daemons] *****************************************************
+ok: [redis-node-1 -> redis-node-4]
+
+TASK [redis : Install system runtime compilation flags] *******************************************************
+ok: [redis-node-1 -> redis-node-5]
+
+TASK [redis : Create operational engine folders] **************************************************************
+ok: [redis-node-1 -> redis-node-5] => (item=/opt/redis/data)
+ok: [redis-node-1 -> redis-node-5] => (item=/etc/redis)
+
+TASK [redis : Check if matching target version engine binary is built] ****************************************
+ok: [redis-node-1 -> redis-node-5]
+
+TASK [redis : Version verification check] *********************************************************************
+ok: [redis-node-1 -> redis-node-5]
+
+TASK [redis : Download stable source tarball] *****************************************************************
+changed: [redis-node-1 -> redis-node-5]
+
+TASK [redis : Unarchive compilation sources] ******************************************************************
+changed: [redis-node-1 -> redis-node-5]
+
+TASK [redis : Run compilation ('make install')] ***************************************************************
+changed: [redis-node-1 -> redis-node-5]
+
+TASK [redis : Provision node config instance matrix] **********************************************************
+ok: [redis-node-1 -> redis-node-5]
+
+TASK [redis : Launch Operational Instance System Daemons] *****************************************************
+ok: [redis-node-1 -> redis-node-5]
+
+TASK [redis : Install system runtime compilation flags] *******************************************************
+ok: [redis-node-1 -> redis-node-6]
+
+TASK [redis : Create operational engine folders] **************************************************************
+ok: [redis-node-1 -> redis-node-6] => (item=/opt/redis/data)
+ok: [redis-node-1 -> redis-node-6] => (item=/etc/redis)
+
+TASK [redis : Check if matching target version engine binary is built] ****************************************
+ok: [redis-node-1 -> redis-node-6]
+
+TASK [redis : Version verification check] *********************************************************************
+ok: [redis-node-1 -> redis-node-6]
+
+TASK [redis : Download stable source tarball] *****************************************************************
+changed: [redis-node-1 -> redis-node-6]
+
+TASK [redis : Unarchive compilation sources] ******************************************************************
+changed: [redis-node-1 -> redis-node-6]
+
+TASK [redis : Run compilation ('make install')] ***************************************************************
+changed: [redis-node-1 -> redis-node-6]
+
+TASK [redis : Provision node config instance matrix] **********************************************************
+ok: [redis-node-1 -> redis-node-6]
+
+TASK [redis : Launch Operational Instance System Daemons] *****************************************************
+ok: [redis-node-1 -> redis-node-6]
+
+TASK [Verification Post Replica Step] *************************************************************************
+changed: [redis-node-1]
+
+TASK [Orchestrate Master Upgrades with Zero-Downtime Failover Loops] ******************************************
+included: /home/sudalai-inc700/redis-tool-project/submission/ansible/playbooks/inner_master_upgrade.yml for redis-node-1 => (item={'master': 'redis-node-1', 'replica_ip': '10.10.0.14'})
+included: /home/sudalai-inc700/redis-tool-project/submission/ansible/playbooks/inner_master_upgrade.yml for redis-node-1 => (item={'master': 'redis-node-2', 'replica_ip': '10.10.0.15'})
+included: /home/sudalai-inc700/redis-tool-project/submission/ansible/playbooks/inner_master_upgrade.yml for redis-node-1 => (item={'master': 'redis-node-3', 'replica_ip': '10.10.0.16'})
+
+TASK [Upgrade Master Node redis-node-1] ***********************************************************************
+
+TASK [redis : Install system runtime compilation flags] *******************************************************
+ok: [redis-node-1]
+
+TASK [redis : Create operational engine folders] **************************************************************
+ok: [redis-node-1] => (item=/opt/redis/data)
+ok: [redis-node-1] => (item=/etc/redis)
+
+TASK [redis : Check if matching target version engine binary is built] ****************************************
+ok: [redis-node-1]
+
+TASK [redis : Version verification check] *********************************************************************
+ok: [redis-node-1]
+
+TASK [redis : Download stable source tarball] *****************************************************************
+changed: [redis-node-1]
+
+TASK [redis : Unarchive compilation sources] ******************************************************************
+changed: [redis-node-1]
+
+TASK [redis : Run compilation ('make install')] ***************************************************************
+changed: [redis-node-1]
+
+TASK [redis : Provision node config instance matrix] **********************************************************
+ok: [redis-node-1]
+
+TASK [redis : Launch Operational Instance System Daemons] *****************************************************
+ok: [redis-node-1]
+
+TASK [Wait for Master to recover] *****************************************************************************
+Pausing for 10 seconds
+(ctrl+C then 'C' = continue early, ctrl+C then 'A' = abort)
+ok: [redis-node-1]
+
+TASK [Ensure Node redis-node-1 is back and synchronized] ******************************************************
+changed: [redis-node-1]
+
+TASK [Upgrade Master Node redis-node-2] ***********************************************************************
+
+TASK [redis : Install system runtime compilation flags] *******************************************************
+ok: [redis-node-1 -> redis-node-2]
+
+TASK [redis : Create operational engine folders] **************************************************************
+ok: [redis-node-1 -> redis-node-2] => (item=/opt/redis/data)
+ok: [redis-node-1 -> redis-node-2] => (item=/etc/redis)
+
+TASK [redis : Check if matching target version engine binary is built] ****************************************
+ok: [redis-node-1 -> redis-node-2]
+
+TASK [redis : Version verification check] *********************************************************************
+ok: [redis-node-1 -> redis-node-2]
+
+TASK [redis : Download stable source tarball] *****************************************************************
+changed: [redis-node-1 -> redis-node-2]
+
+TASK [redis : Unarchive compilation sources] ******************************************************************
+changed: [redis-node-1 -> redis-node-2]
+
+TASK [redis : Run compilation ('make install')] ***************************************************************
+changed: [redis-node-1 -> redis-node-2]
+
+TASK [redis : Provision node config instance matrix] **********************************************************
+ok: [redis-node-1 -> redis-node-2]
+
+TASK [redis : Launch Operational Instance System Daemons] *****************************************************
+ok: [redis-node-1 -> redis-node-2]
+
+TASK [Wait for Master to recover] *****************************************************************************
+Pausing for 10 seconds
+(ctrl+C then 'C' = continue early, ctrl+C then 'A' = abort)
+ok: [redis-node-1]
+
+TASK [Ensure Node redis-node-2 is back and synchronized] ******************************************************
+changed: [redis-node-1]
+
+TASK [Upgrade Master Node redis-node-3] ***********************************************************************
+
+TASK [redis : Install system runtime compilation flags] *******************************************************
+ok: [redis-node-1 -> redis-node-3]
+
+TASK [redis : Create operational engine folders] **************************************************************
+ok: [redis-node-1 -> redis-node-3] => (item=/opt/redis/data)
+ok: [redis-node-1 -> redis-node-3] => (item=/etc/redis)
+
+TASK [redis : Check if matching target version engine binary is built] ****************************************
+ok: [redis-node-1 -> redis-node-3]
+
+TASK [redis : Version verification check] *********************************************************************
+ok: [redis-node-1 -> redis-node-3]
+
+TASK [redis : Download stable source tarball] *****************************************************************
+changed: [redis-node-1 -> redis-node-3]
+
+TASK [redis : Unarchive compilation sources] ******************************************************************
+changed: [redis-node-1 -> redis-node-3]
+
+TASK [redis : Run compilation ('make install')] ***************************************************************
+changed: [redis-node-1 -> redis-node-3]
+
+TASK [redis : Provision node config instance matrix] **********************************************************
+ok: [redis-node-1 -> redis-node-3]
+
+TASK [redis : Launch Operational Instance System Daemons] *****************************************************
+ok: [redis-node-1 -> redis-node-3]
+
+TASK [Wait for Master to recover] *****************************************************************************
+Pausing for 10 seconds
+(ctrl+C then 'C' = continue early, ctrl+C then 'A' = abort)
+ok: [redis-node-1]
+
+TASK [Ensure Node redis-node-3 is back and synchronized] ******************************************************
+changed: [redis-node-1]
+
+PLAY RECAP ****************************************************************************************************
+redis-node-1               : ok=65   changed=23   unreachable=0    failed=0    skipped=0    rescued=0    ignored=0
+
+[*] Running post-upgrade data verification via Ansible...
+
+PLAY [Redis Cluster Data Management Gateway] ******************************************************************
+
+TASK [Execute Deterministic Key Ingestion Loop] ***************************************************************
+skipping: [redis-node-1]
+
+TASK [Display Ingestion Operations Summary] *******************************************************************
+skipping: [redis-node-1]
+
+TASK [Validate Distributed Data Store Consistency Matrix] *****************************************************
+changed: [redis-node-1]
+
+TASK [Process Verification Verdict] ***************************************************************************
+skipping: [redis-node-1]
+
+TASK [Confirm Integrity Success] ******************************************************************************
+ok: [redis-node-1] =>
+  msg: PASS — All 1000 elements verified successfully.
+
+PLAY RECAP ****************************************************************************************************
+redis-node-1               : ok=2    changed=1    unreachable=0    failed=0    skipped=3    rescued=0    ignored=0
+
+Upgrade success
